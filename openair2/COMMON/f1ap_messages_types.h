@@ -500,56 +500,6 @@
    int id;
  } f1ap_drb_to_release_t;
  
- /* LTM (L1/L2 Triggered Mobility) related structures for Inter-gNB-DU LTM Handover */
- /* Based on TS 38.473 9.2.2.1 UE CONTEXT SETUP REQUEST - LTM Information Elements */
- 
- /* 9.3.1.292 ReferenceConfiguration - OCTET STRING (piggy-backed RRC configuration) */
- /* 9.3.1.330 CSIResourceConfiguration - SEQUENCE with optional lists */
- typedef struct f1ap_csi_resource_configuration_t {
-   byte_array_t *cSIResourceConfigToAddModList;  /* OCTET STRING OPTIONAL */
-   byte_array_t *cSIResourceConfigToReleaseList;  /* OCTET STRING OPTIONAL */
- } f1ap_csi_resource_configuration_t;
- 
- /* 9.3.1.131 LTMInformation-Setup */
- typedef struct f1ap_ltm_information_setup_t {
-   bool lTMIndicator;  /* LTMIndicator ::= ENUMERATED {true, ...} */
-   byte_array_t *ReferenceConfiguration;  /* ReferenceConfiguration ::= OCTET STRING OPTIONAL */
-   f1ap_csi_resource_configuration_t *CSIResourceConfiguration;  /* CSIResourceConfiguration OPTIONAL */
- } f1ap_ltm_information_setup_t;
- 
- /* 9.3.1.171 LTMConfigurationID - INTEGER (1..8) */
- /* 9.3.1.166 LTMConfigurationIDMapping-Item */
- typedef struct f1ap_ltm_configuration_id_mapping_item_t {
-   plmn_id_t lTMCellID_plmn;  /* NRCGI.pLMN-Identity */
-   uint64_t lTMCellID_nr_cellid;  /* NRCGI.nRCellIdentity */
-   uint8_t lTMConfigurationID;  /* LTMConfigurationID ::= INTEGER (1..8) */
- } f1ap_ltm_configuration_id_mapping_item_t;
- 
- /* 9.3.1.161 LTMConfigurationIDMappingList */
- typedef struct f1ap_ltm_configuration_id_mapping_list_t {
-   int len;
-   f1ap_ltm_configuration_id_mapping_item_t *items;  /* SEQUENCE (SIZE(1..maxnoofLTMCells)) OF */
- } f1ap_ltm_configuration_id_mapping_list_t;
- 
- /* 9.3.1.197 GNB-DU-ID - INTEGER (0..68719476735) */
- /* 9.3.1.191 LTMgNB-DU-IDs-Item */
- typedef struct f1ap_ltm_gnb_du_ids_item_t {
-   uint64_t lTMgNB_DU_ID;  /* GNB-DU-ID ::= INTEGER (0..68719476735) */
- } f1ap_ltm_gnb_du_ids_item_t;
- 
- /* 9.3.1.186 LTMgNB-DU-IDsList */
- typedef struct f1ap_ltm_gnb_du_ids_list_t {
-   int len;
-   f1ap_ltm_gnb_du_ids_item_t *items;  /* SEQUENCE (SIZE(1..maxnoofLTMgNB-DUs)) OF */
- } f1ap_ltm_gnb_du_ids_list_t;
- 
- /* 9.3.1.181 RequestforRACHConfiguration - OCTET STRING (piggy-backed RRC container) */
- /* 9.3.1.176 EarlySyncInformation-Request */
- typedef struct f1ap_early_sync_information_request_t {
-   byte_array_t *RequestforRACHConfiguration;  /* RequestforRACHConfiguration ::= OCTET STRING */
-   f1ap_ltm_gnb_du_ids_list_t *LTMgNB_DU_IDsList;  /* LTMgNB-DU-IDsList */
- } f1ap_early_sync_information_request_t;
- 
  typedef struct f1ap_ue_context_setup_req_s {
    uint32_t gNB_CU_ue_id;
    uint32_t *gNB_DU_ue_id;
@@ -569,12 +519,6 @@
    byte_array_t *rrc_container;
  
    uint64_t *gnb_du_ue_agg_mbr_ul; // C-ifDRBSetup
- 
-   /* LTM (L1/L2 Triggered Mobility) Information Elements for Inter-gNB-DU LTM Handover */
-   /* TS 38.473 9.2.2.1 UE CONTEXT SETUP REQUEST - Optional IEs */
-   f1ap_ltm_information_setup_t *LTMInformation_Setup;  /* LTMInformation-Setup OPTIONAL */
-   f1ap_ltm_configuration_id_mapping_list_t *LTMConfigurationIDMappingList;  /* LTMConfigurationIDMappingList OPTIONAL */
-   f1ap_early_sync_information_request_t *EarlySyncInformation_Request;  /* EarlySyncInformation-Request OPTIONAL */
  } f1ap_ue_context_setup_req_t;
  
  typedef struct f1ap_ue_context_setup_resp_s {

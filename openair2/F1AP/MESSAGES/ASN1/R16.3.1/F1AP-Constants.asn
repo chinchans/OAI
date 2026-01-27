@@ -194,6 +194,8 @@ maxnoofPRS-ResourcesPerSet				INTEGER ::= 64
 maxNoOfMeasTRPs							INTEGER ::= 64
 maxnoofPRSresourceSets					INTEGER ::= 8
 maxnoofPRSresources						INTEGER ::= 64
+maxnoofLTMCells							INTEGER ::= 8
+maxnoofLTMgNB-DUs						INTEGER ::= 8
 
 
 
@@ -617,6 +619,9 @@ id-E-CID-ReportCharacteristics							ProtocolIE-ID ::= 424
 id-ConfiguredTACIndication							ProtocolIE-ID ::= 425
 id-Extended-GNB-DU-Name								ProtocolIE-ID ::= 426
 id-Extended-GNB-CU-Name								ProtocolIE-ID ::= 427
+id-LTMInformation-Setup								ProtocolIE-ID ::= 428
+id-LTMConfigurationIDMappingList					ProtocolIE-ID ::= 429
+id-EarlySyncInformation-Request						ProtocolIE-ID ::= 430
 
 
 END

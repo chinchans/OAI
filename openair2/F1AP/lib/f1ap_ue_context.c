@@ -1202,113 +1202,6 @@
      asn_long2INTEGER(&ie->value.choice.BitRate, *req->gnb_du_ue_agg_mbr_ul);
    }
  
-   /* Optional: LTMInformation-Setup - TS 38.473 9.2.2.1, 9.3.1.131 */
-   /* For Inter-gNB-DU LTM Handover procedure */
-   if (req->LTMInformation_Setup) {
-     asn1cSequenceAdd(out->protocolIEs.list, F1AP_UEContextSetupRequestIEs_t, ie);
-     // TODO: Verify ASN.1 structure name matches generated code
-     // Expected: F1AP_ProtocolIE_ID_id_LTMInformation_Setup
-     ie->id = F1AP_ProtocolIE_ID_id_LTMInformation_Setup;
-     ie->criticality = F1AP_Criticality_reject;
-     // TODO: Verify ASN.1 value present enum name
-     // Expected: F1AP_UEContextSetupRequestIEs__value_PR_LTMInformation_Setup
-     ie->value.present = F1AP_UEContextSetupRequestIEs__value_PR_LTMInformation_Setup;
-     F1AP_LTMInformation_Setup_t *ltm_info = &ie->value.choice.LTMInformation_Setup;
-     
-     /* mandatory: lTMIndicator */
-     ltm_info->lTMIndicator = req->LTMInformation_Setup->lTMIndicator ? 
-                               F1AP_LTMIndicator_true : F1AP_LTMIndicator_true;  // ENUMERATED {true, ...}
-     
-     /* optional: ReferenceConfiguration - OCTET STRING */
-     if (req->LTMInformation_Setup->ReferenceConfiguration) {
-       asn1cCalloc(ltm_info->referenceConfiguration, ref_config);
-       const byte_array_t *ba = req->LTMInformation_Setup->ReferenceConfiguration;
-       OCTET_STRING_fromBuf(ref_config, (const char *)ba->buf, ba->len);
-     }
-     
-     /* optional: cSIResourceConfiguration */
-     if (req->LTMInformation_Setup->CSIResourceConfiguration) {
-       asn1cCalloc(ltm_info->cSIResourceConfiguration, csi_res);
-       const f1ap_csi_resource_configuration_t *csi = req->LTMInformation_Setup->CSIResourceConfiguration;
-       
-       /* optional: cSIResourceConfigToAddModList - OCTET STRING */
-       if (csi->cSIResourceConfigToAddModList) {
-         asn1cCalloc(csi_res->cSIResourceConfigToAddModList, csi_add_mod);
-         OCTET_STRING_fromBuf(csi_add_mod, (const char *)csi->cSIResourceConfigToAddModList->buf, 
-                             csi->cSIResourceConfigToAddModList->len);
-       }
-       
-       /* optional: cSIResourceConfigToReleaseList - OCTET STRING */
-       if (csi->cSIResourceConfigToReleaseList) {
-         asn1cCalloc(csi_res->cSIResourceConfigToReleaseList, csi_release);
-         OCTET_STRING_fromBuf(csi_release, (const char *)csi->cSIResourceConfigToReleaseList->buf, 
-                             csi->cSIResourceConfigToReleaseList->len);
-       }
-     }
-   }
- 
-   /* Optional: LTMConfigurationIDMappingList - TS 38.473 9.2.2.1, 9.3.1.161 */
-   /* For Inter-gNB-DU LTM Handover procedure */
-   if (req->LTMConfigurationIDMappingList && req->LTMConfigurationIDMappingList->len > 0) {
-     asn1cSequenceAdd(out->protocolIEs.list, F1AP_UEContextSetupRequestIEs_t, ie);
-     // TODO: Verify ASN.1 structure name matches generated code
-     // Expected: F1AP_ProtocolIE_ID_id_LTMConfigurationIDMappingList
-     ie->id = F1AP_ProtocolIE_ID_id_LTMConfigurationIDMappingList;
-     ie->criticality = F1AP_Criticality_reject;
-     // TODO: Verify ASN.1 value present enum name
-     // Expected: F1AP_UEContextSetupRequestIEs__value_PR_LTMConfigurationIDMappingList
-     ie->value.present = F1AP_UEContextSetupRequestIEs__value_PR_LTMConfigurationIDMappingList;
-     F1AP_LTMConfigurationIDMappingList_t *ltm_map_list = &ie->value.choice.LTMConfigurationIDMappingList;
-     
-     for (int i = 0; i < req->LTMConfigurationIDMappingList->len; ++i) {
-       asn1cSequenceAdd(ltm_map_list->list, F1AP_LTMConfigurationIDMapping_Item_t, item);
-       const f1ap_ltm_configuration_id_mapping_item_t *src = &req->LTMConfigurationIDMappingList->items[i];
-       
-       /* mandatory: lTMCellID - NRCGI */
-       F1AP_NRCGI_t *nrcgi = &item->lTMCellID;
-       const plmn_id_t *plmn = &src->lTMCellID_plmn;
-       MCC_MNC_TO_PLMNID(plmn->mcc, plmn->mnc, plmn->mnc_digit_length, &nrcgi->pLMN_Identity);
-       NR_CELL_ID_TO_BIT_STRING(src->lTMCellID_nr_cellid, &nrcgi->nRCellIdentity);
-       
-       /* mandatory: lTMConfigurationID - INTEGER (1..8) */
-       item->lTMConfigurationID = src->lTMConfigurationID;
-     }
-   }
- 
-   /* Optional: EarlySyncInformation-Request - TS 38.473 9.2.2.1, 9.3.1.176 */
-   /* For Inter-gNB-DU LTM Handover procedure - requests PRACH resources */
-   if (req->EarlySyncInformation_Request) {
-     asn1cSequenceAdd(out->protocolIEs.list, F1AP_UEContextSetupRequestIEs_t, ie);
-     // TODO: Verify ASN.1 structure name matches generated code
-     // Expected: F1AP_ProtocolIE_ID_id_EarlySyncInformation_Request
-     ie->id = F1AP_ProtocolIE_ID_id_EarlySyncInformation_Request;
-     ie->criticality = F1AP_Criticality_ignore;
-     // TODO: Verify ASN.1 value present enum name
-     // Expected: F1AP_UEContextSetupRequestIEs__value_PR_EarlySyncInformation_Request
-     ie->value.present = F1AP_UEContextSetupRequestIEs__value_PR_EarlySyncInformation_Request;
-     F1AP_EarlySyncInformation_Request_t *early_sync = &ie->value.choice.EarlySyncInformation_Request;
-     
-     /* mandatory: requestforRACHConfiguration - OCTET STRING */
-     if (req->EarlySyncInformation_Request->RequestforRACHConfiguration) {
-       const byte_array_t *ba = req->EarlySyncInformation_Request->RequestforRACHConfiguration;
-       OCTET_STRING_fromBuf(&early_sync->requestforRACHConfiguration, (const char *)ba->buf, ba->len);
-     }
-     
-     /* mandatory: lTMgNB-DU-IDsList */
-     if (req->EarlySyncInformation_Request->LTMgNB_DU_IDsList && 
-         req->EarlySyncInformation_Request->LTMgNB_DU_IDsList->len > 0) {
-       F1AP_LTMgNB_DU_IDsList_t *du_ids_list = &early_sync->lTMgNB_DU_IDsList;
-       
-       for (int i = 0; i < req->EarlySyncInformation_Request->LTMgNB_DU_IDsList->len; ++i) {
-         asn1cSequenceAdd(du_ids_list->list, F1AP_LTMgNB_DU_IDs_Item_t, item);
-         const f1ap_ltm_gnb_du_ids_item_t *src = &req->EarlySyncInformation_Request->LTMgNB_DU_IDsList->items[i];
-         
-         /* mandatory: lTMgNB-DU-ID - GNB-DU-ID ::= INTEGER (0..68719476735) */
-         item->lTMgNB_DU_ID = src->lTMgNB_DU_ID;
-       }
-     }
-   }
- 
    return pdu;
  }
  
@@ -1422,49 +1315,6 @@
    CP_OPT_BYTE_ARRAY(cp.rrc_container, orig->rrc_container);
    if (orig->gnb_du_ue_agg_mbr_ul)
      _F1_MALLOC(cp.gnb_du_ue_agg_mbr_ul, *orig->gnb_du_ue_agg_mbr_ul);
-   
-   /* Copy LTM Information Elements */
-   if (orig->LTMInformation_Setup) {
-     cp.LTMInformation_Setup = calloc_or_fail(1, sizeof(*cp.LTMInformation_Setup));
-     cp.LTMInformation_Setup->lTMIndicator = orig->LTMInformation_Setup->lTMIndicator;
-     CP_OPT_BYTE_ARRAY(cp.LTMInformation_Setup->ReferenceConfiguration, orig->LTMInformation_Setup->ReferenceConfiguration);
-     if (orig->LTMInformation_Setup->CSIResourceConfiguration) {
-       cp.LTMInformation_Setup->CSIResourceConfiguration = calloc_or_fail(1, sizeof(*cp.LTMInformation_Setup->CSIResourceConfiguration));
-       CP_OPT_BYTE_ARRAY(cp.LTMInformation_Setup->CSIResourceConfiguration->cSIResourceConfigToAddModList,
-                        orig->LTMInformation_Setup->CSIResourceConfiguration->cSIResourceConfigToAddModList);
-       CP_OPT_BYTE_ARRAY(cp.LTMInformation_Setup->CSIResourceConfiguration->cSIResourceConfigToReleaseList,
-                        orig->LTMInformation_Setup->CSIResourceConfiguration->cSIResourceConfigToReleaseList);
-     }
-   }
-   
-   if (orig->LTMConfigurationIDMappingList && orig->LTMConfigurationIDMappingList->len > 0) {
-     cp.LTMConfigurationIDMappingList = calloc_or_fail(1, sizeof(*cp.LTMConfigurationIDMappingList));
-     cp.LTMConfigurationIDMappingList->len = orig->LTMConfigurationIDMappingList->len;
-     cp.LTMConfigurationIDMappingList->items = calloc_or_fail(
-       cp.LTMConfigurationIDMappingList->len, 
-       sizeof(*cp.LTMConfigurationIDMappingList->items));
-     for (int i = 0; i < cp.LTMConfigurationIDMappingList->len; ++i) {
-       cp.LTMConfigurationIDMappingList->items[i] = orig->LTMConfigurationIDMappingList->items[i];
-     }
-   }
-   
-   if (orig->EarlySyncInformation_Request) {
-     cp.EarlySyncInformation_Request = calloc_or_fail(1, sizeof(*cp.EarlySyncInformation_Request));
-     CP_OPT_BYTE_ARRAY(cp.EarlySyncInformation_Request->RequestforRACHConfiguration,
-                      orig->EarlySyncInformation_Request->RequestforRACHConfiguration);
-     if (orig->EarlySyncInformation_Request->LTMgNB_DU_IDsList && 
-         orig->EarlySyncInformation_Request->LTMgNB_DU_IDsList->len > 0) {
-       cp.EarlySyncInformation_Request->LTMgNB_DU_IDsList = calloc_or_fail(1, sizeof(*cp.EarlySyncInformation_Request->LTMgNB_DU_IDsList));
-       cp.EarlySyncInformation_Request->LTMgNB_DU_IDsList->len = orig->EarlySyncInformation_Request->LTMgNB_DU_IDsList->len;
-       cp.EarlySyncInformation_Request->LTMgNB_DU_IDsList->items = calloc_or_fail(
-         cp.EarlySyncInformation_Request->LTMgNB_DU_IDsList->len,
-         sizeof(*cp.EarlySyncInformation_Request->LTMgNB_DU_IDsList->items));
-       for (int i = 0; i < cp.EarlySyncInformation_Request->LTMgNB_DU_IDsList->len; ++i) {
-         cp.EarlySyncInformation_Request->LTMgNB_DU_IDsList->items[i] = orig->EarlySyncInformation_Request->LTMgNB_DU_IDsList->items[i];
-       }
-     }
-   }
-   
    return cp;
  }
  
@@ -1511,31 +1361,6 @@
    free(req->drbs);
    FREE_OPT_BYTE_ARRAY(req->rrc_container);
    free(req->gnb_du_ue_agg_mbr_ul);
-   
-   /* Free LTM Information Elements */
-   if (req->LTMInformation_Setup) {
-     FREE_OPT_BYTE_ARRAY(req->LTMInformation_Setup->ReferenceConfiguration);
-     if (req->LTMInformation_Setup->CSIResourceConfiguration) {
-       FREE_OPT_BYTE_ARRAY(req->LTMInformation_Setup->CSIResourceConfiguration->cSIResourceConfigToAddModList);
-       FREE_OPT_BYTE_ARRAY(req->LTMInformation_Setup->CSIResourceConfiguration->cSIResourceConfigToReleaseList);
-       free(req->LTMInformation_Setup->CSIResourceConfiguration);
-     }
-     free(req->LTMInformation_Setup);
-   }
-   
-   if (req->LTMConfigurationIDMappingList) {
-     free(req->LTMConfigurationIDMappingList->items);
-     free(req->LTMConfigurationIDMappingList);
-   }
-   
-   if (req->EarlySyncInformation_Request) {
-     FREE_OPT_BYTE_ARRAY(req->EarlySyncInformation_Request->RequestforRACHConfiguration);
-     if (req->EarlySyncInformation_Request->LTMgNB_DU_IDsList) {
-       free(req->EarlySyncInformation_Request->LTMgNB_DU_IDsList->items);
-       free(req->EarlySyncInformation_Request->LTMgNB_DU_IDsList);
-     }
-     free(req->EarlySyncInformation_Request);
-   }
  }
  
  /**
